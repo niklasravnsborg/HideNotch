@@ -30,6 +30,12 @@ public final class WallpaperPainter {
     private let workspace = NSWorkspace.shared
     private let defaults: UserDefaults
     private let folder: URL
+    /// Plain stills of aerials, which stand in for the aerial as the original.
+    private let stills: URL
+    /// Aerials whose still was requested this session, so a failed one isn't retried every second.
+    private var requestedStills: Set<String> = []
+    /// Whether macOS draws light menu bar text over a still, per still and screen geometry.
+    private var lightText: [String: Bool] = [:]
     /// Copies being rendered, with the syncs waiting for them.
     private var rendering: [String: [PendingChanges]] = [:]
     /// What each screen showed at its last sync, so an unchanged screen skips reading its image.
@@ -39,6 +45,7 @@ public final class WallpaperPainter {
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         folder = URL.applicationSupportDirectory.appending(path: "HideNotch/Wallpapers", directoryHint: .isDirectory)
+        stills = URL.applicationSupportDirectory.appending(path: "HideNotch/Stills", directoryHint: .isDirectory)
     }
 
     /// Paints the covered screens while active and restores every other screen showing a painted copy.
@@ -47,10 +54,13 @@ public final class WallpaperPainter {
     public func sync(_ target: WallpaperTarget, completion: @escaping @MainActor () -> Void = {}) -> WallpaperState {
         let changes = PendingChanges(completion: completion)
         var paintable = true
+        var showsStill = false
+        let indexModified = AnimatedWallpaper.indexModified
         for screen in NSScreen.screens {
             guard let current = workspace.desktopImageURL(for: screen) else { continue }
+            showsStill = showsStill || isPaintedStill(current)
             let id = screen.displayID ?? 0
-            let key = SeenScreen(url: current, frame: screen.frame, target: target)
+            let key = SeenScreen(url: current, frame: screen.frame, target: target, indexModified: indexModified)
             if rendering.isEmpty, let last = seen[id], last.screen == key {
                 paintable = paintable && last.paintable
                 continue
@@ -60,7 +70,7 @@ public final class WallpaperPainter {
             paintable = paintable && screenPaintable
         }
         changes.seal()
-        return WallpaperState(paintable: paintable, settled: changes.isSettled)
+        return WallpaperState(paintable: paintable, settled: changes.isSettled, showsStill: showsStill)
     }
 
     /// Returns false if the screen is covered but its wallpaper can't be painted.
@@ -73,9 +83,14 @@ public final class WallpaperPainter {
             changes.note(restore(screen))
             return true
         }
-        let original = isPainted(current)
+        var original = isPainted(current)
             ? originals[current.lastPathComponent]
             : Wallpaper(url: current, options: workspace.desktopImageOptions(for: screen) ?? [:])
+        // An aerial that would get dark menu bar text gives way to a still of itself.
+        // Turning HideNotch off restores the still, not the aerial.
+        if target.active, let shown = original, !shown.isPaintable {
+            original = still(for: screen, barHeight: bar.height)
+        }
         guard let original, original.isPaintable else {
             changes.note(restore(screen))
             return false
@@ -124,6 +139,37 @@ public final class WallpaperPainter {
         }
     }
 
+    /// A still of the aerial on the screen. Nil if macOS already draws light menu bar text over the aerial,
+    /// while the still is being saved, or if there is no aerial video.
+    private func still(for screen: NSScreen, barHeight: CGFloat) -> Wallpaper? {
+        guard let id = screen.displayID, let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
+              let display = CFUUIDCreateString(nil, uuid) as String?,
+              let aerial = AnimatedWallpaper.aerialVideo(forDisplay: display) else { return nil }
+        let url = stills.appending(path: "\(aerial.assetID).heic")
+        if FileManager.default.fileExists(atPath: url.path) {
+            let key = "\(aerial.assetID)-\(screen.frame.size)-\(barHeight)"
+            if lightText[key] == nil {
+                // A smaller decode is plenty for the average color behind the menu bar.
+                let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                               kCGImageSourceThumbnailMaxPixelSize: 1024] as CFDictionary
+                lightText[key] = CGImageSourceCreateWithURL(url as CFURL, nil)
+                    .flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, options) }
+                    .map { AnimatedWallpaper.hasLightMenuBarText($0, screen: screen.frame.size, barHeight: barHeight,
+                                                                 colorSpace: screen.colorSpace?.cgColorSpace) }
+            }
+            guard lightText[key] == false else { return nil }
+            return Wallpaper(url: url, options: [.imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
+                                                 .allowClipping: true])
+        }
+        guard requestedStills.insert(aerial.assetID).inserted else { return nil }
+        Task.detached(priority: .userInitiated) {
+            guard await AnimatedWallpaper.writeStill(of: aerial.url, to: url) else { return }
+            // Look at every screen again on the next sync, now that the still exists.
+            await MainActor.run { self.seen.removeAll() }
+        }
+        return nil
+    }
+
     /// Returns whether the screen showed a painted copy.
     private func restore(_ screen: NSScreen) -> Bool {
         guard let current = workspace.desktopImageURL(for: screen), isPainted(current),
@@ -139,6 +185,12 @@ public final class WallpaperPainter {
         } catch {
             Self.log.error("Setting the wallpaper failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Whether the wallpaper is a painted still that replaced an aerial.
+    private func isPaintedStill(_ url: URL) -> Bool {
+        guard isPainted(url), let original = originals[url.lastPathComponent] else { return false }
+        return original.url.deletingLastPathComponent().standardizedFileURL.path == stills.standardizedFileURL.path
     }
 
     private func isPainted(_ url: URL) -> Bool {
@@ -261,6 +313,7 @@ private struct SeenScreen: Equatable {
     var url: URL
     var frame: CGRect
     var target: WallpaperTarget
+    var indexModified: Date?
 }
 
 /// A desktop picture with the options macOS draws it with.
@@ -318,10 +371,13 @@ public struct WallpaperState: Equatable, Sendable {
     public var paintable: Bool
     /// True if every wallpaper already showed what it should.
     public var settled: Bool
+    /// True if a screen shows a painted still in place of an aerial.
+    public var showsStill: Bool
 
-    public init(paintable: Bool, settled: Bool) {
+    public init(paintable: Bool, settled: Bool, showsStill: Bool = false) {
         self.paintable = paintable
         self.settled = settled
+        self.showsStill = showsStill
     }
 }
 

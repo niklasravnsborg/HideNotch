@@ -20,5 +20,6 @@
 "hint.hideNotch" = "Hej! Fai clic qui per nascondere il notch.";
 "menu.checkForUpdates" = "Controlla aggiornamenti";
 "panel.animatedWallpaper" = "Il tuo sfondo è animato, quindi HideNotch non può dipingervi la barra. Con 10 o più finestre nella parte superiore dello schermo, macOS mostra allora lo sfondo invece della barra nera. Scegli uno sfondo fisso o dinamico per mantenerla nera.";
+"panel.stillWallpaper" = "HideNotch ha sostituito il tuo sfondo animato con un’immagine fissa per poter dipingere di nero la barra dei menu. Gli sfondi animati più scuri mantengono la loro animazione.";
 "warning.dontShowAgain" = "Non mostrare più";
 "menu.visitWebsite" = "Visita il sito web";

@@ -39,6 +39,7 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
     private(set) var isRoundedCornersEnabled = false
     private(set) var isScreensWithoutNotchEnabled = false
     private(set) var isWallpaperPaintable = true
+    private(set) var isShowingStill = false
     private(set) var isMenuBarCrowded = false
     private(set) var isMenuBarIconShown = false
     private(set) var isLaunchAtLoginEnabled = false
@@ -237,7 +238,9 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
             active: preferences.overlayEnabled,
             includingScreensWithoutNotch: preferences.screensWithoutNotchEnabled,
             roundedCorners: preferences.roundedCornersEnabled)
-        isWallpaperPaintable = paintWallpaper(wallpaperTarget, completion).paintable
+        let state = paintWallpaper(wallpaperTarget, completion)
+        isWallpaperPaintable = state.paintable
+        isShowingStill = state.showsStill
     }
 
     /// Brings the wallpapers in line again, for example after the user picked a new one. The overlay
@@ -245,6 +248,7 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
     public func syncWallpaper() {
         let state = paintWallpaper(wallpaperTarget) { [weak self] in self?.parkOverlayIfCovered() }
         isWallpaperPaintable = state.paintable
+        isShowingStill = state.showsStill
         if !isTransitioning && !(state.paintable && state.settled) {
             overlay.isParked = false
         }

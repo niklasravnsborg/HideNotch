@@ -14,6 +14,9 @@ struct SettingsView: View {
             if controller.isOverlayEnabled && !controller.isWallpaperPaintable && controller.isMenuBarCrowded {
                 note(L10n.animatedWallpaper)
             }
+            if controller.isOverlayEnabled && controller.isShowingStill {
+                note(L10n.stillWallpaper, systemImage: "info.circle")
+            }
         }
         .padding(16)
         .frame(width: 320)
@@ -86,8 +89,8 @@ struct SettingsView: View {
         .card()
     }
 
-    private func note(_ text: String) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle")
+    private func note(_ text: String, systemImage: String = "exclamationmark.triangle") -> some View {
+        Label(text, systemImage: systemImage)
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

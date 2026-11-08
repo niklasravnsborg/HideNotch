@@ -20,5 +20,6 @@
 "hint.hideNotch" = "Hej! ここをクリックしてノッチを隠しましょう。";
 "menu.checkForUpdates" = "アップデートを確認";
 "panel.animatedWallpaper" = "デスクトップピクチャがアニメーションするため、HideNotchはバーを描き込めません。画面上端に10個以上のウインドウがあると、macOSは黒いバーの代わりにデスクトップピクチャを表示します。黒いままにするには、静止画またはダイナミックデスクトップを選択してください。";
+"panel.stillWallpaper" = "メニューバーを黒く塗るため、HideNotchはアニメーションするデスクトップピクチャを静止画に置き換えました。暗めのアニメーションするデスクトップピクチャはアニメーションしたままです。";
 "warning.dontShowAgain" = "今後表示しない";
 "menu.visitWebsite" = "Webサイトを見る";

@@ -20,5 +20,6 @@
 "hint.hideNotch" = "Hej! Klik di sini untuk menyembunyikan notch.";
 "menu.checkForUpdates" = "Periksa Pembaruan";
 "panel.animatedWallpaper" = "Wallpaper Anda beranimasi, jadi HideNotch tidak dapat melukis bar ke dalamnya. Dengan 10 jendela atau lebih di bagian atas layar, macOS lalu menampilkan wallpaper alih-alih bar hitam. Pilih wallpaper diam atau dinamis agar tetap hitam.";
+"panel.stillWallpaper" = "HideNotch mengganti wallpaper beranimasi Anda dengan gambar diam agar dapat mewarnai bar menu menjadi hitam. Wallpaper beranimasi yang lebih gelap tetap beranimasi.";
 "warning.dontShowAgain" = "Jangan Tampilkan Lagi";
 "menu.visitWebsite" = "Kunjungi Situs Web";

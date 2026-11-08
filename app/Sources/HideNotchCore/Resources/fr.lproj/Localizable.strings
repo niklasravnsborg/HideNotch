@@ -20,5 +20,6 @@
 "hint.hideNotch" = "Hej ! Cliquez ici pour masquer l’encoche.";
 "menu.checkForUpdates" = "Rechercher les mises à jour";
 "panel.animatedWallpaper" = "Votre fond d’écran est animé, HideNotch ne peut donc pas y peindre la barre. Avec 10 fenêtres ou plus en haut de l’écran, macOS affiche alors le fond d’écran au lieu de la barre noire. Choisissez un fond d’écran fixe ou dynamique pour la garder noire.";
+"panel.stillWallpaper" = "HideNotch a remplacé votre fond d’écran animé par une image fixe pour pouvoir peindre la barre des menus en noir. Les fonds d’écran animés plus sombres gardent leur animation.";
 "warning.dontShowAgain" = "Ne plus afficher";
 "menu.visitWebsite" = "Consulter le site web";
