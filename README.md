@@ -34,12 +34,13 @@ Click the menu bar icon to open the panel:
 
 HideNotch also paints the bar, and the rounded corners if they are on, into a copy of your wallpaper. macOS shows the wallpaper behind the menu bar once 10 or more windows reach the top of the screen, and the painted copy keeps the bar black then too. Turning HideNotch off or quitting it puts your original wallpaper back.
 
+A light animated wallpaper becomes a still image of itself, so the menu bar text stays white. The still image stays when you turn HideNotch off.
+
 The "…" menu has launch at login, update checks, a link to the website, and an option to hide the menu bar icon. If you hide it, open HideNotch again from Applications or Spotlight to get it back.
 
 ## Known limitations
 
 - The notch stays visible on the lock screen and the login window, because macOS doesn't show app windows there.
-- Aerials and other animated wallpapers can't be painted. With one of them, the black bar fades out while 10 or more windows reach the top of the screen. The panel shows a note while that happens.
 - Screen Time's Downtime can hide the black overlay while HideNotch's menu bar icon remains visible. To keep it working, add HideNotch to Screen Time's Always Allowed list. If HideNotch doesn't appear in that list, restart your Mac.
 
 ## License
