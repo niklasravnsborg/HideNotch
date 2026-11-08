@@ -157,6 +157,13 @@ struct HintView: View {
     }
 }
 
+extension View {
+    /// The popover's own glass lets light windows behind it show through too much to read secondary text.
+    func popoverBackground() -> some View {
+        background(.thickMaterial)
+    }
+}
+
 private extension View {
     func card() -> some View {
         background(.quaternary.opacity(0.6))

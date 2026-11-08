@@ -80,7 +80,8 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.contentViewController = content
 
         hint.behavior = .applicationDefined
-        let hintContent = NSHostingController(rootView: HintView { [weak self] in self?.togglePopover() })
+        let hintContent = NSHostingController(rootView: HintView { [weak self] in self?.togglePopover() }
+            .popoverBackground())
         hintContent.sizingOptions = .preferredContentSize
         hint.contentViewController = hintContent
 
@@ -94,9 +95,11 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
             dismissForever: { [weak self] in
                 self?.preferences.hidesWallpaperWarning = true
                 self?.closeWarning()
-            }))
+            }).popoverBackground())
         warningContent.sizingOptions = .preferredContentSize
         warning.contentViewController = warningContent
+        // The background reaches under the arrow, so the whole popover gets the same material.
+        for popover in [hint, warning] { popover.hasFullSizeContent = true }
         syncState()
     }
 
