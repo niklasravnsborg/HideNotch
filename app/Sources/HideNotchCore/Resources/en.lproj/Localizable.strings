@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "Check for Updates";
 "panel.animatedWallpaper" = "Your wallpaper is animated, so HideNotch can’t paint the bar into it. With 10 or more windows at the top of the screen, macOS then shows the wallpaper instead of the black bar. Choose a still or dynamic wallpaper to keep it black.";
 "panel.stillWallpaper" = "HideNotch replaced your animated wallpaper with a still image so it can paint the menu bar black. Darker animated wallpapers keep their animation.";
+"panel.useStill" = "Convert to Still Image";
+"panel.convertAnimated" = "With 10 or more windows at the top of the screen, macOS shows your animated wallpaper instead of the black bar. A still image of it keeps the bar black.";
+"panel.convertedWallpaper" = "HideNotch converted your animated wallpaper to a still image, so the bar stays black even with many windows at the top of the screen.";
 "warning.dontShowAgain" = "Don’t Show Again";
 "menu.visitWebsite" = "Visit Website";

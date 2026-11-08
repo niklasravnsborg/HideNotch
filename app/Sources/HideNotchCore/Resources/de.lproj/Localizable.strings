@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "Nach Updates suchen";
 "panel.animatedWallpaper" = "Dein Hintergrundbild ist animiert, daher kann HideNotch die Leiste nicht hineinmalen. Bei 10 oder mehr Fenstern am oberen Bildschirmrand zeigt macOS dann das Hintergrundbild statt der schwarzen Leiste. Wähle ein statisches oder dynamisches Hintergrundbild, damit sie schwarz bleibt.";
 "panel.stillWallpaper" = "HideNotch hat dein animiertes Hintergrundbild durch ein Standbild ersetzt, um die Menüleiste schwarz malen zu können. Dunklere animierte Hintergrundbilder behalten ihre Animation.";
+"panel.useStill" = "In Standbild umwandeln";
+"panel.convertAnimated" = "Bei 10 oder mehr Fenstern am oberen Bildschirmrand zeigt macOS dein animiertes Hintergrundbild statt der schwarzen Leiste. Mit einem Standbild davon bleibt die Leiste schwarz.";
+"panel.convertedWallpaper" = "HideNotch hat dein animiertes Hintergrundbild in ein Standbild umgewandelt, damit die Leiste auch bei vielen Fenstern am oberen Bildschirmrand schwarz bleibt.";
 "warning.dontShowAgain" = "Nicht mehr anzeigen";
 "menu.visitWebsite" = "Website besuchen";

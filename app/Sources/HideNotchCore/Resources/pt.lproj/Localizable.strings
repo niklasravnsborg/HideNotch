@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "Buscar Atualizações";
 "panel.animatedWallpaper" = "Seu papel de parede é animado, então o HideNotch não consegue pintar a barra nele. Com 10 ou mais janelas no topo da tela, o macOS mostra o papel de parede em vez da barra preta. Escolha um papel de parede estático ou dinâmico para mantê-la preta.";
 "panel.stillWallpaper" = "O HideNotch substituiu seu papel de parede animado por uma imagem estática para poder pintar a barra de menus de preto. Papéis de parede animados mais escuros mantêm a animação.";
+"panel.useStill" = "Converter em imagem estática";
+"panel.convertAnimated" = "Com 10 ou mais janelas no topo da tela, o macOS mostra seu papel de parede animado em vez da barra preta. Uma imagem estática dele mantém a barra preta.";
+"panel.convertedWallpaper" = "O HideNotch converteu seu papel de parede animado em uma imagem estática para que a barra continue preta mesmo com muitas janelas no topo da tela.";
 "warning.dontShowAgain" = "Não Mostrar Novamente";
 "menu.visitWebsite" = "Visitar o Site";

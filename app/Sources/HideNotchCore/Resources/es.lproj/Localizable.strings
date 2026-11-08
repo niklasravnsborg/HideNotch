@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "Buscar actualizaciones";
 "panel.animatedWallpaper" = "Tu fondo de pantalla es animado, así que HideNotch no puede pintar la barra en él. Con 10 o más ventanas en la parte superior de la pantalla, macOS muestra entonces el fondo de pantalla en lugar de la barra negra. Elige un fondo fijo o dinámico para mantenerla negra.";
 "panel.stillWallpaper" = "HideNotch ha sustituido tu fondo de pantalla animado por una imagen fija para poder pintar la barra de menús de negro. Los fondos animados más oscuros conservan su animación.";
+"panel.useStill" = "Convertir en imagen fija";
+"panel.convertAnimated" = "Con 10 o más ventanas en la parte superior de la pantalla, macOS muestra tu fondo animado en lugar de la barra negra. Una imagen fija de él mantiene la barra negra.";
+"panel.convertedWallpaper" = "HideNotch ha convertido tu fondo de pantalla animado en una imagen fija para que la barra siga negra incluso con muchas ventanas en la parte superior de la pantalla.";
 "warning.dontShowAgain" = "No volver a mostrar";
 "menu.visitWebsite" = "Visitar el sitio web";

@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "업데이트 확인";
 "panel.animatedWallpaper" = "배경화면이 움직이는 배경화면이라 HideNotch가 막대를 그려 넣을 수 없습니다. 화면 상단에 윈도우가 10개 이상 있으면 macOS가 검은색 막대 대신 배경화면을 표시합니다. 검은색으로 유지하려면 정지 또는 다이내믹 배경화면을 선택하세요.";
 "panel.stillWallpaper" = "HideNotch가 메뉴 막대를 검은색으로 칠하기 위해 움직이는 배경화면을 정지 이미지로 바꿨습니다. 더 어두운 움직이는 배경화면은 애니메이션이 유지됩니다.";
+"panel.useStill" = "정지 이미지로 변환";
+"panel.convertAnimated" = "화면 상단에 윈도우가 10개 이상 있으면 macOS가 검은색 막대 대신 움직이는 배경화면을 표시합니다. 정지 이미지로 바꾸면 막대가 검은색으로 유지됩니다.";
+"panel.convertedWallpaper" = "화면 상단에 윈도우가 많아도 막대가 검은색으로 유지되도록 HideNotch가 움직이는 배경화면을 정지 이미지로 변환했습니다.";
 "warning.dontShowAgain" = "다시 보지 않기";
 "menu.visitWebsite" = "웹사이트 방문";

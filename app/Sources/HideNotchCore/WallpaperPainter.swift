@@ -36,6 +36,10 @@ public final class WallpaperPainter {
     private var requestedStills: Set<String> = []
     /// Whether macOS draws light menu bar text over a still, per still and screen geometry.
     private var lightText: [String: Bool] = [:]
+    /// Aerials left in place because their menu bar text is light already, per screen.
+    private var keptAerials: [CGDirectDisplayID: String] = [:]
+    /// Aerials the user asked to replace with a still anyway.
+    private var forcedStills: Set<String> = []
     /// Copies being rendered, with the syncs waiting for them.
     private var rendering: [String: [PendingChanges]] = [:]
     /// What each screen showed at its last sync, so an unchanged screen skips reading its image.
@@ -55,10 +59,21 @@ public final class WallpaperPainter {
         let changes = PendingChanges(completion: completion)
         var paintable = true
         var showsStill = false
+        var showsConvertedStill = false
         let indexModified = AnimatedWallpaper.indexModified
         for screen in NSScreen.screens {
             guard let current = workspace.desktopImageURL(for: screen) else { continue }
-            showsStill = showsStill || isPaintedStill(current)
+            if let still = paintedStill(current) {
+                // A still of an aerial that gets light text by itself only exists because the user converted it.
+                let bar = BarGeometry.barRect(for: ScreenMetrics(frame: screen.frame, visibleFrame: screen.visibleFrame,
+                                                                 safeAreaTop: screen.safeAreaInsets.top),
+                                              includingScreensWithoutNotch: target.includingScreensWithoutNotch)
+                if let bar, hasLightText(still, on: screen, barHeight: bar.height) == true {
+                    showsConvertedStill = true
+                } else {
+                    showsStill = true
+                }
+            }
             let id = screen.displayID ?? 0
             let key = SeenScreen(url: current, frame: screen.frame, target: target, indexModified: indexModified)
             if rendering.isEmpty, let last = seen[id], last.screen == key {
@@ -70,12 +85,21 @@ public final class WallpaperPainter {
             paintable = paintable && screenPaintable
         }
         changes.seal()
-        return WallpaperState(paintable: paintable, settled: changes.isSettled, showsStill: showsStill)
+        let keepsAerial = NSScreen.screens.contains { keptAerials[$0.displayID ?? 0] != nil }
+        return WallpaperState(paintable: paintable, settled: changes.isSettled, showsStill: showsStill,
+                              showsConvertedStill: showsConvertedStill, keepsAerial: keepsAerial)
+    }
+
+    /// Replaces the aerials left in place with stills too, from the next sync on.
+    public func useStills() {
+        forcedStills.formUnion(keptAerials.values)
+        seen.removeAll()
     }
 
     /// Returns false if the screen is covered but its wallpaper can't be painted.
     private func sync(_ screen: NSScreen, showing current: URL, target: WallpaperTarget,
                       changes: PendingChanges) -> Bool {
+        keptAerials[screen.displayID ?? 0] = nil
         guard let bar = BarGeometry.barRect(
                 for: ScreenMetrics(frame: screen.frame, visibleFrame: screen.visibleFrame,
                                    safeAreaTop: screen.safeAreaInsets.top),
@@ -147,17 +171,11 @@ public final class WallpaperPainter {
               let aerial = AnimatedWallpaper.aerialVideo(forDisplay: display) else { return nil }
         let url = stills.appending(path: "\(aerial.assetID).heic")
         if FileManager.default.fileExists(atPath: url.path) {
-            let key = "\(aerial.assetID)-\(screen.frame.size)-\(barHeight)"
-            if lightText[key] == nil {
-                // A smaller decode is plenty for the average color behind the menu bar.
-                let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                               kCGImageSourceThumbnailMaxPixelSize: 1024] as CFDictionary
-                lightText[key] = CGImageSourceCreateWithURL(url as CFURL, nil)
-                    .flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, options) }
-                    .map { AnimatedWallpaper.hasLightMenuBarText($0, screen: screen.frame.size, barHeight: barHeight,
-                                                                 colorSpace: screen.colorSpace?.cgColorSpace) }
+            guard hasLightText(url, on: screen, barHeight: barHeight) == false
+                    || forcedStills.contains(aerial.assetID) else {
+                keptAerials[id] = aerial.assetID
+                return nil
             }
-            guard lightText[key] == false else { return nil }
             return Wallpaper(url: url, options: [.imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
                                                  .allowClipping: true])
         }
@@ -168,6 +186,21 @@ public final class WallpaperPainter {
             await MainActor.run { self.seen.removeAll() }
         }
         return nil
+    }
+
+    /// Whether macOS draws light menu bar text over the still on this screen. Nil if the still can't be read.
+    private func hasLightText(_ still: URL, on screen: NSScreen, barHeight: CGFloat) -> Bool? {
+        let key = "\(still.lastPathComponent)-\(screen.frame.size)-\(barHeight)"
+        if let known = lightText[key] { return known }
+        // A smaller decode is plenty for the average color behind the menu bar.
+        let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                       kCGImageSourceThumbnailMaxPixelSize: 1024] as CFDictionary
+        let light = CGImageSourceCreateWithURL(still as CFURL, nil)
+            .flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, options) }
+            .map { AnimatedWallpaper.hasLightMenuBarText($0, screen: screen.frame.size, barHeight: barHeight,
+                                                         colorSpace: screen.colorSpace?.cgColorSpace) }
+        lightText[key] = light
+        return light
     }
 
     /// Returns whether the screen showed a painted copy.
@@ -187,10 +220,12 @@ public final class WallpaperPainter {
         }
     }
 
-    /// Whether the wallpaper is a painted still that replaced an aerial.
-    private func isPaintedStill(_ url: URL) -> Bool {
-        guard isPainted(url), let original = originals[url.lastPathComponent] else { return false }
-        return original.url.deletingLastPathComponent().standardizedFileURL.path == stills.standardizedFileURL.path
+    /// The still behind a painted wallpaper that replaced an aerial.
+    private func paintedStill(_ url: URL) -> URL? {
+        guard isPainted(url), let original = originals[url.lastPathComponent],
+              original.url.deletingLastPathComponent().standardizedFileURL.path == stills.standardizedFileURL.path
+        else { return nil }
+        return original.url
     }
 
     private func isPainted(_ url: URL) -> Bool {
@@ -371,13 +406,20 @@ public struct WallpaperState: Equatable, Sendable {
     public var paintable: Bool
     /// True if every wallpaper already showed what it should.
     public var settled: Bool
-    /// True if a screen shows a painted still in place of an aerial.
+    /// True if a screen shows a painted still in place of an aerial that would get dark menu bar text.
     public var showsStill: Bool
+    /// True if a screen shows a painted still the user converted from a darker aerial.
+    public var showsConvertedStill: Bool
+    /// True if a screen keeps an aerial that `useStills()` could replace.
+    public var keepsAerial: Bool
 
-    public init(paintable: Bool, settled: Bool, showsStill: Bool = false) {
+    public init(paintable: Bool, settled: Bool, showsStill: Bool = false, showsConvertedStill: Bool = false,
+                keepsAerial: Bool = false) {
         self.paintable = paintable
         self.settled = settled
         self.showsStill = showsStill
+        self.showsConvertedStill = showsConvertedStill
+        self.keepsAerial = keepsAerial
     }
 }
 

@@ -12,10 +12,18 @@ struct SettingsView: View {
             options
             // Only while the bar is gone: macOS shows an animated wallpaper over it.
             if controller.isOverlayEnabled && !controller.isWallpaperPaintable && controller.isMenuBarCrowded {
-                note(L10n.animatedWallpaper)
+                if controller.keepsAerial {
+                    note(L10n.convertAnimated)
+                    Button(L10n.useStill, action: controller.useStillWallpaper)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                } else {
+                    note(L10n.animatedWallpaper)
+                }
             }
             if controller.isOverlayEnabled && controller.isShowingStill {
                 note(L10n.stillWallpaper, systemImage: "info.circle")
+            } else if controller.isOverlayEnabled && controller.isShowingConvertedStill {
+                note(L10n.convertedWallpaper, systemImage: "info.circle")
             }
         }
         .padding(16)
@@ -106,18 +114,26 @@ struct SettingsView: View {
 
 /// Shown on its own the first time an animated wallpaper replaces the black bar.
 struct WarningView: View {
+    let controller: StatusItemController
     let dismiss: () -> Void
     let dismissForever: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(L10n.animatedWallpaper, systemImage: "exclamationmark.triangle")
+            // One action when HideNotch can fix it; clicking elsewhere dismisses the warning.
+            Label(controller.keepsAerial ? L10n.convertAnimated : L10n.animatedWallpaper,
+                  systemImage: "exclamationmark.triangle")
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button(L10n.dontShowAgain, action: dismissForever)
-                Button(L10n.hiddenIconAlertConfirm, action: dismiss)
-                    .keyboardShortcut(.defaultAction)
+                if controller.keepsAerial {
+                    Button(L10n.useStill, action: controller.useStillWallpaper)
+                        .keyboardShortcut(.defaultAction)
+                } else {
+                    Button(L10n.dontShowAgain, action: dismissForever)
+                    Button(L10n.hiddenIconAlertConfirm, action: dismiss)
+                        .keyboardShortcut(.defaultAction)
+                }
             }
         }
         .padding(14)

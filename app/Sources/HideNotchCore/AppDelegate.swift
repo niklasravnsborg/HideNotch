@@ -25,7 +25,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let status = StatusItemController(preferences: preferences, overlay: overlay, loginItem: SystemLoginItem(),
                                           updates: updates,
-                                          paintWallpaper: { [wallpaper] in wallpaper.sync($0, completion: $1) })
+                                          paintWallpaper: { [wallpaper] in wallpaper.sync($0, completion: $1) },
+                                          useStills: { [wallpaper] in wallpaper.useStills() })
         status.install()
         status.applyPreferences()
         status.enableLoginItemOnFirstLaunch()

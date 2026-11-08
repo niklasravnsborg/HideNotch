@@ -21,5 +21,8 @@
 "menu.checkForUpdates" = "Kiểm tra cập nhật";
 "panel.animatedWallpaper" = "Hình nền của bạn có chuyển động, nên HideNotch không thể vẽ thanh vào đó. Khi có từ 10 cửa sổ trở lên ở đầu màn hình, macOS sẽ hiển thị hình nền thay cho thanh màu đen. Hãy chọn hình nền tĩnh hoặc hình nền động theo thời gian để giữ thanh màu đen.";
 "panel.stillWallpaper" = "HideNotch đã thay hình nền chuyển động của bạn bằng một ảnh tĩnh để có thể tô thanh menu màu đen. Các hình nền chuyển động tối hơn vẫn giữ chuyển động.";
+"panel.useStill" = "Chuyển thành ảnh tĩnh";
+"panel.convertAnimated" = "Khi có từ 10 cửa sổ trở lên ở đầu màn hình, macOS hiển thị hình nền chuyển động thay cho thanh màu đen. Dùng ảnh tĩnh của hình nền đó sẽ giữ thanh màu đen.";
+"panel.convertedWallpaper" = "HideNotch đã chuyển hình nền chuyển động của bạn thành ảnh tĩnh để thanh vẫn màu đen ngay cả khi có nhiều cửa sổ ở đầu màn hình.";
 "warning.dontShowAgain" = "Không hiển thị lại";
 "menu.visitWebsite" = "Truy cập trang web";

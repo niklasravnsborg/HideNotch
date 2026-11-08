@@ -17,6 +17,8 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
     /// Syncs the wallpapers and returns their state. Calls the completion later, once the changes show.
     @ObservationIgnored private let paintWallpaper: @MainActor (WallpaperTarget, @escaping @MainActor () -> Void)
         -> WallpaperState
+    /// Replaces the aerials HideNotch left in place with stills.
+    @ObservationIgnored private let useStills: @MainActor () -> Void
     @ObservationIgnored private var wallpaperTarget = WallpaperTarget()
     /// Counts transitions, so a superseded one stops before parking the overlay.
     @ObservationIgnored private var transition = 0
@@ -40,6 +42,8 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
     private(set) var isScreensWithoutNotchEnabled = false
     private(set) var isWallpaperPaintable = true
     private(set) var isShowingStill = false
+    private(set) var isShowingConvertedStill = false
+    private(set) var keepsAerial = false
     private(set) var isMenuBarCrowded = false
     private(set) var isMenuBarIconShown = false
     private(set) var isLaunchAtLoginEnabled = false
@@ -55,7 +59,8 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
             -> WallpaperState = {
             $1()
             return WallpaperState(paintable: true, settled: true)
-        }
+        },
+        useStills: @escaping @MainActor () -> Void = {}
     ) {
         self.preferences = preferences
         self.overlay = overlay
@@ -65,6 +70,7 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
         self.informSystemBackground = informSystemBackground
         self.informDisallowedIcon = informDisallowedIcon
         self.paintWallpaper = paintWallpaper
+        self.useStills = useStills
         super.init()
 
         popover.behavior = .transient
@@ -80,6 +86,7 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
 
         warning.behavior = .applicationDefined
         let warningContent = NSHostingController(rootView: WarningView(
+            controller: self,
             dismiss: { [weak self] in
                 self?.hidesWarningThisSession = true
                 self?.closeWarning()
@@ -164,8 +171,12 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
                 return
             }
             self.warning.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            // Clicking elsewhere dismisses it for this session.
             self.warningClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-                MainActor.assumeIsolated { self?.closeWarning() }
+                MainActor.assumeIsolated {
+                    self?.hidesWarningThisSession = true
+                    self?.closeWarning()
+                }
             }
         }
     }
@@ -241,6 +252,8 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
         let state = paintWallpaper(wallpaperTarget, completion)
         isWallpaperPaintable = state.paintable
         isShowingStill = state.showsStill
+        isShowingConvertedStill = state.showsConvertedStill
+        keepsAerial = state.keepsAerial
     }
 
     /// Brings the wallpapers in line again, for example after the user picked a new one. The overlay
@@ -249,9 +262,18 @@ public final class StatusItemController: NSObject, NSPopoverDelegate {
         let state = paintWallpaper(wallpaperTarget) { [weak self] in self?.parkOverlayIfCovered() }
         isWallpaperPaintable = state.paintable
         isShowingStill = state.showsStill
+        isShowingConvertedStill = state.showsConvertedStill
+        keepsAerial = state.keepsAerial
         if !isTransitioning && !(state.paintable && state.settled) {
             overlay.isParked = false
         }
+    }
+
+    /// Swaps an aerial that HideNotch left in place for a painted still, so the bar stays black in a crowded menu bar.
+    func useStillWallpaper() {
+        closeWarning()
+        useStills()
+        syncWallpaper()
     }
 
     private func parkOverlayIfCovered() {
