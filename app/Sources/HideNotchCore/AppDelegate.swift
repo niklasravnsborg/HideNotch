@@ -73,13 +73,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                                 name: Notification.Name("com.apple.screenIsUnlocked"), object: nil)
     }
 
-    /// Runs every second: catches wallpaper changes, crowded menu bars, and the system menu bar background.
+    /// Runs every second: catches wallpaper changes, crowded menu bars, full-screen windows, and the
+    /// system menu bar background.
     private func monitor() {
         statusController?.syncWallpaper()
         let frames = overlay.isEnabled ? overlay.windows.map(\.frame) : []
-        let crowded = MenuBarCrowding.crowded(frames)
-        overlay.updateCrowding { frame in zip(frames, crowded).first { $0.0 == frame }?.1 ?? false }
-        statusController?.updateWallpaperWarning(crowded: crowded.contains(true))
+        let states = MenuBarCrowding.check(frames)
+        overlay.updateWindows { frame in zip(frames, states).first { $0.0 == frame }?.1 ?? ScreenWindows() }
+        statusController?.updateWallpaperWarning(crowded: states.contains { $0.isCrowded })
         guard overlay.isEnabled, MenuBarBackground.isEnabled == true else { return }
         statusController?.disableOverlayForSystemBackground()
     }
@@ -142,7 +143,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1))
             self?.overlay.refresh()
-            self?.statusController?.syncWallpaper()
+            self?.monitor()
         }
     }
 }

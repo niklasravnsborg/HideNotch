@@ -7,6 +7,8 @@ public protocol BarWindowHosting: AnyObject {
     func hide()
     func hide(animated: Bool, completion: @escaping @MainActor () -> Void)
     func setBarVisible(_ visible: Bool)
+    /// Fades the whole mask out while a full-screen window covers the screen.
+    func setCovered(_ covered: Bool)
 }
 
 public extension BarWindowHosting {
@@ -55,6 +57,16 @@ public final class ScreenMask: BarWindowHosting {
 
     public func setBarVisible(_ visible: Bool) {
         for piece in pieces { piece.setBarVisible(visible) }
+    }
+
+    public func setCovered(_ covered: Bool) {
+        let alpha: CGFloat = covered ? 0 : 1
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = covered ? 0.2 : ScreenMaskAnimation.transitionDuration
+            for piece in pieces where piece.alphaValue != alpha {
+                piece.animator().alphaValue = alpha
+            }
+        }
     }
 }
 

@@ -35,10 +35,21 @@ struct OverlayControllerTests {
         let controller = makeController()
         controller.screensWithoutNotchEnabled = true
         controller.isEnabled = true
-        controller.updateCrowding { $0 == Screens.external.frame }
+        controller.updateWindows { ScreenWindows(isCrowded: $0 == Screens.external.frame) }
         #expect(factory.made.map(\.isBarVisible) == [true, false])
-        controller.updateCrowding { _ in false }
+        controller.updateWindows { _ in ScreenWindows() }
         #expect(factory.made.map(\.isBarVisible) == [true, true])
+    }
+
+    @Test func fullScreenWindowsHideTheMaskOnlyOnTheirScreen() {
+        screens.list = [Screens.notched, Screens.external]
+        let controller = makeController()
+        controller.screensWithoutNotchEnabled = true
+        controller.isEnabled = true
+        controller.updateWindows { ScreenWindows(isFullScreen: $0 == Screens.external.frame) }
+        #expect(factory.made.map(\.isCovered) == [false, true])
+        controller.updateWindows { _ in ScreenWindows() }
+        #expect(factory.made.map(\.isCovered) == [false, false])
     }
 
     @Test func newControllerIsDisabled() {

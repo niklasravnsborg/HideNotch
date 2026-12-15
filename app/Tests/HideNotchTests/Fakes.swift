@@ -16,7 +16,9 @@ final class FakeWindow: BarWindowHosting {
     var animatedShow = true
     var delaysHide = false
     var isBarVisible = true
+    var isCovered = false
     func setBarVisible(_ visible: Bool) { isBarVisible = visible }
+    func setCovered(_ covered: Bool) { isCovered = covered }
     private var hideCompletions: [@MainActor () -> Void] = []
     func show(at rect: CGRect, menuBarHeight: CGFloat, roundedCornersEnabled: Bool, animated: Bool) {
         frame = rect

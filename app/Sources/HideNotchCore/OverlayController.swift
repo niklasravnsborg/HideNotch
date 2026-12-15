@@ -105,10 +105,13 @@ public final class OverlayController {
         }
     }
 
-    /// Fades out the bar on screens where macOS shows the wallpaper behind the menu bar anyway.
-    public func updateCrowding(_ isCrowded: (CGRect) -> Bool) {
+    /// Fades out the bar on screens where macOS shows the wallpaper behind the menu bar anyway,
+    /// and the whole mask on screens that show a full-screen window.
+    func updateWindows(_ state: (CGRect) -> ScreenWindows) {
         for window in windows {
-            window.setBarVisible(!isCrowded(window.frame))
+            let state = state(window.frame)
+            window.setBarVisible(!state.isCrowded)
+            window.setCovered(state.isFullScreen)
         }
     }
 
